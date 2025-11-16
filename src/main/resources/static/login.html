@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI智能助手 - 登录</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --text-dark: #2d3748;
+            --text-light: #718096;
+            --white: #ffffff;
+            --red: #e53e3e;
+            --green: #38a169;
+            --shadow: 0 10px 25px rgba(0,0,0,0.1);
+            --border-radius: 16px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .login-container {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .login-header {
+            background: var(--bg-gradient);
+            color: var(--white);
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .login-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .login-header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .login-form {
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: var(--white);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group .input-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            cursor: pointer;
+            margin-top: 0.75rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .checkbox-wrapper input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+
+        .checkbox-wrapper label {
+            margin: 0;
+            font-size: 0.9rem;
+            color: var(--text-light);
+            cursor: pointer;
+        }
+
+        .forgot-password {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .forgot-password:hover {
+            color: var(--secondary-color);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 0.875rem;
+            background: var(--bg-gradient);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        .btn-login:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-login .loading {
+            display: none;
+        }
+
+        .btn-login.loading .loading {
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+
+        .btn-login.loading .btn-text {
+            display: none;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 1.5rem 0;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        .divider span {
+            padding: 0 1rem;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .register-link a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .register-link a:hover {
+            color: var(--secondary-color);
+        }
+
+        .back-home {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .back-home:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--white);
+        }
+
+        .alert {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .alert.error {
+            background: rgba(229, 62, 62, 0.1);
+            color: var(--red);
+            border: 1px solid rgba(229, 62, 62, 0.2);
+        }
+
+        .alert.success {
+            background: rgba(56, 161, 105, 0.1);
+            color: var(--green);
+            border: 1px solid rgba(56, 161, 105, 0.2);
+        }
+
+        .alert.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .spinner {
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            width: 1rem;
+            height: 1rem;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 480px) {
+            .login-container {
+                margin: 0 1rem;
+            }
+            
+            .login-header,
+            .login-form {
+                padding: 1.5rem;
+            }
+            
+            .back-home {
+                position: static;
+                margin-bottom: 1rem;
+                align-self: flex-start;
+            }
+            
+            body {
+                align-items: flex-start;
+                padding-top: 2rem;
+            }
+        }
+
+        /* 动画效果 */
+        .login-container {
+            animation: fadeInUp 0.6s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="/" class="back-home">
+        <i class="fas fa-arrow-left"></i>
+        返回首页
+    </a>
+
+    <div class="login-container">
+        <div class="login-header">
+            <h1>
+                <i class="fas fa-brain"></i>
+                欢迎回来
+            </h1>
+            <p>登录到您的AI助手账户</p>
+        </div>
+
+        <!-- 重要：阻止默认表单提交行为 -->
+        <form class="login-form" id="loginForm" onsubmit="return false;">
+            <div class="alert" id="alertMessage"></div>
+
+            <div class="form-group">
+                <label for="username">用户名或邮箱</label>
+                <input type="text" id="username" name="username" required 
+                       placeholder="请输入用户名或邮箱">
+            </div>
+
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" name="password" required 
+                       placeholder="请输入密码">
+                <i class="fas fa-eye input-icon" id="togglePassword"></i>
+            </div>
+
+            <div class="checkbox-group">
+                <div class="checkbox-wrapper">
+                    <input type="checkbox" id="rememberMe" name="rememberMe">
+                    <label for="rememberMe">记住我</label>
+                </div>
+                <a href="#" class="forgot-password">忘记密码？</a>
+            </div>
+
+            <!-- 重要：按钮type="button"防止表单自动提交 -->
+            <button type="button" class="btn-login" id="loginBtn">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+                <span class="btn-text">登录</span>
+            </button>
+
+            <div class="divider">
+                <span>或</span>
+            </div>
+
+            <div class="register-link">
+                还没有账户？ <a href="/register">立即注册</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // TokenManager类
+        class TokenManager {
+            static setTokens(accessToken, refreshToken, userInfo) {
+                localStorage.setItem('accessToken', accessToken);
+                localStorage.setItem('refreshToken', refreshToken);
+                localStorage.setItem('userInfo', JSON.stringify(userInfo));
+                console.log('✅ Token已保存到localStorage');
+            }
+            
+            static getToken() {
+                return localStorage.getItem('accessToken');
+            }
+            
+            static isLoggedIn() {
+                const token = this.getToken();
+                return !!token;
+            }
+            
+            static clearTokens() {
+                localStorage.removeItem('accessToken');
+                localStorage.removeItem('refreshToken');
+                localStorage.removeItem('userInfo');
+                console.log('🗑️ Token已清除');
+            }
+        }
+
+        // 防止重复初始化的标志
+        let isInitialized = false;
+
+        // 页面初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            if (isInitialized) {
+                console.log('页面已初始化，跳过重复初始化');
+                return;
+            }
+            
+            console.log('🚀 开始初始化登录页面');
+            isInitialized = true;
+
+            // 检查URL参数是否有错误的表单数据
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('username') || urlParams.has('password')) {
+                console.warn('⚠️ 检测到URL中包含表单数据，这表明表单提交方式有误');
+                // 清理URL
+                window.history.replaceState({}, document.title, window.location.pathname);
+                showAlert('检测到表单提交错误，请重新登录', 'error');
+            }
+
+            // 简单检查：如果URL中有特定参数，清除token
+            if (urlParams.has('expired') || urlParams.has('redirect')) {
+                console.log('检测到登录过期或重定向参数，清除token');
+                TokenManager.clearTokens();
+            }
+
+            initializeForm();
+            initPasswordToggle();
+        });
+
+        // 初始化表单
+        function initializeForm() {
+            const form = document.getElementById('loginForm');
+            const loginBtn = document.getElementById('loginBtn');
+
+            // 方式1：按钮点击事件
+            loginBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('🔘 登录按钮被点击');
+                handleLogin();
+            });
+
+            // 方式2：表单提交事件（备用）
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('📝 表单提交事件触发');
+                handleLogin();
+                return false; // 确保阻止默认行为
+            });
+
+            // 方式3：回车键处理
+            form.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    console.log('⌨️ 回车键登录');
+                    handleLogin();
+                    return false;
+                }
+            });
+
+            console.log('✅ 表单事件监听器已设置');
+        }
+
+        // 初始化密码显示/隐藏
+        function initPasswordToggle() {
+            const togglePassword = document.getElementById('togglePassword');
+            const passwordInput = document.getElementById('password');
+
+            togglePassword.addEventListener('click', function() {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                
+                this.className = type === 'password' ? 'fas fa-eye input-icon' : 'fas fa-eye-slash input-icon';
+            });
+        }
+
+        // 处理登录
+        async function handleLogin() {
+            console.log('🔐 开始处理登录请求');
+            
+            // 防止重复提交
+            if (window.loginInProgress) {
+                console.log('⏳ 登录正在进行中，忽略重复请求');
+                return;
+            }
+            window.loginInProgress = true;
+
+            const form = document.getElementById('loginForm');
+            const formData = new FormData(form);
+
+            // 获取表单数据
+            const loginData = {
+                username: formData.get('username')?.trim() || '',
+                password: formData.get('password') || '',
+                rememberMe: formData.get('rememberMe') === 'on',
+                action: 'login'
+            };
+
+            console.log('📋 登录数据:', { 
+                username: loginData.username, 
+                rememberMe: loginData.rememberMe 
+            });
+
+            // 表单验证
+            if (!loginData.username || !loginData.password) {
+                showAlert('请填写完整的登录信息', 'error');
+                window.loginInProgress = false;
+                return;
+            }
+
+            // 设置加载状态
+            setLoadingState(true);
+
+            try {
+                console.log('📡 发送登录请求到 /api/v1/auth/login');
+                
+                const response = await fetch('/api/v1/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include', // 重要：包含cookies
+                    body: JSON.stringify(loginData)
+                });
+
+                console.log('📨 收到响应:', response.status, response.statusText);
+
+                const result = await response.json();
+                console.log('📄 响应数据:', { success: result.success, message: result.message });
+
+                if (result.success && result.data) {
+                    const authData = result.data;
+                    
+                    // 保存认证信息
+                    TokenManager.setTokens(
+                        authData.token,
+                        authData.refreshToken,
+                        authData.user
+                    );
+
+                    // 显示成功消息
+                    showAlert('登录成功！正在跳转...', 'success');
+
+                    // 跳转到chat页面
+                    console.log('🎉 登录成功，准备跳转到聊天页面');
+                    setTimeout(() => {
+                        console.log('🔀 跳转到 /chat.html');
+                        window.location.href = '/chat.html';
+                    }, 1000);
+
+                } else {
+                    console.warn('❌ 登录失败:', result.message);
+                    showAlert(result.message || '登录失败，请检查用户名和密码', 'error');
+                }
+
+            } catch (error) {
+                console.error('💥 登录请求异常:', error);
+                showAlert('网络错误，请稍后重试', 'error');
+            } finally {
+                setLoadingState(false);
+                window.loginInProgress = false;
+            }
+        }
+
+        // 设置加载状态
+        function setLoadingState(loading) {
+            const loginBtn = document.getElementById('loginBtn');
+            const formInputs = document.querySelectorAll('#loginForm input');
+
+            if (loading) {
+                loginBtn.classList.add('loading');
+                loginBtn.disabled = true;
+                formInputs.forEach(input => input.disabled = true);
+                console.log('⏳ 设置加载状态');
+            } else {
+                loginBtn.classList.remove('loading');
+                loginBtn.disabled = false;
+                formInputs.forEach(input => input.disabled = false);
+                console.log('✅ 清除加载状态');
+            }
+        }
+
+        // 显示提示信息
+        function showAlert(message, type) {
+            const alert = document.getElementById('alertMessage');
+            alert.className = `alert ${type}`;
+            alert.textContent = message;
+            alert.classList.add('show');
+
+            console.log(`📢 显示${type}消息:`, message);
+
+            // 3秒后自动隐藏错误消息（成功消息不自动隐藏）
+            if (type === 'error') {
+                setTimeout(() => {
+                    alert.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        // 处理忘记密码（占位功能）
+        document.querySelector('.forgot-password').addEventListener('click', function(e) {
+            e.preventDefault();
+            showAlert('忘记密码功能正在开发中', 'error');
+        });
+
+        // 防止页面重复加载导致的循环
+        window.addEventListener('beforeunload', function() {
+            isInitialized = false;
+            window.loginInProgress = false;
+        });
+
+        // 调试信息
+        console.log('📋 登录页面脚本已加载');
+    </script>
+</body>
+</html>

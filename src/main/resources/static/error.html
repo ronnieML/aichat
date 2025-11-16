@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI智能助手 - 页面错误</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --text-dark: #2d3748;
+            --text-light: #718096;
+            --white: #ffffff;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --red-500: #ef4444;
+            --yellow-500: #f59e0b;
+            --blue-500: #3b82f6;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+            --border-radius: 16px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: var(--text-dark);
+        }
+
+        /* 导航栏 */
+        .navbar {
+            background: var(--white);
+            box-shadow: var(--shadow);
+            padding: 1rem 0;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: var(--bg-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-color);
+        }
+
+        /* 错误内容区域 */
+        .error-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            background: var(--bg-gradient);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .error-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .error-content {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            padding: 3rem;
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+            position: relative;
+            z-index: 2;
+            animation: slideUp 0.6s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .error-icon {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--white);
+            margin: 0 auto 2rem;
+        }
+
+        .error-icon.error-404 {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .error-icon.error-403 {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .error-icon.error-500 {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .error-code {
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--text-dark);
+            margin-bottom: 1rem;
+            line-height: 1;
+        }
+
+        .error-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 1rem;
+        }
+
+        .error-message {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .error-suggestions {
+            margin-bottom: 2rem;
+        }
+
+        .suggestion-list {
+            list-style: none;
+            text-align: left;
+            background: var(--gray-50);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .suggestion-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+            color: var(--text-dark);
+        }
+
+        .suggestion-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .suggestion-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        .error-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.875rem 1.5rem;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary {
+            background: var(--bg-gradient);
+            color: var(--white);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--gray-200);
+            color: var(--text-dark);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-300);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-color);
+            color: var(--white);
+            transform: translateY(-2px);
+        }
+
+        /* 相关链接 */
+        .related-links {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .related-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 1rem;
+        }
+
+        .links-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .link-card {
+            background: var(--gray-50);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            text-decoration: none;
+            color: var(--text-dark);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .link-card:hover {
+            background: var(--white);
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .link-icon {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .link-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        /* 页脚 */
+        .error-footer {
+            background: var(--gray-100);
+            padding: 2rem;
+            text-align: center;
+            color: var(--text-light);
+        }
+
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .footer-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 1rem;
+        }
+
+        .contact-info {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-light);
+        }
+
+        .contact-item a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .contact-item a:hover {
+            text-decoration: underline;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .error-content {
+                padding: 2rem;
+                margin: 1rem;
+            }
+
+            .error-code {
+                font-size: 3rem;
+            }
+
+            .error-title {
+                font-size: 1.5rem;
+            }
+
+            .error-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 250px;
+                justify-content: center;
+            }
+
+            .contact-info {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .links-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 隐藏类 */
+        .hidden {
+            display: none !important;
+        }
+
+        /* 动态内容样式 */
+        .error-details {
+            background: var(--gray-50);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            text-align: left;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: var(--text-light);
+            border-left: 4px solid var(--red-500);
+        }
+
+        .error-time {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <i class="fas fa-brain"></i> AI助手
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="/">首页</a></li>
+                <li><a href="/chat">聊天</a></li>
+                <li><a href="/about">关于</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 错误内容 -->
+    <main class="error-container">
+        <div class="error-content">
+            <div class="error-icon" id="errorIcon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+
+            <div class="error-code" id="errorCode">404</div>
+            <h1 class="error-title" id="errorTitle">页面未找到</h1>
+            <p class="error-message" id="errorMessage">
+                抱歉，您访问的页面不存在或已被移动。请检查URL是否正确，或从下方选择其他页面。
+            </p>
+
+            <!-- 错误详情（开发模式） -->
+            <div class="error-details hidden" id="errorDetails"></div>
+
+            <!-- 建议操作 -->
+            <div class="error-suggestions" id="errorSuggestions">
+                <ul class="suggestion-list">
+                    <li class="suggestion-item">
+                        <div class="suggestion-icon">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        返回首页，重新开始浏览
+                    </li>
+                    <li class="suggestion-item">
+                        <div class="suggestion-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        检查URL拼写是否正确
+                    </li>
+                    <li class="suggestion-item">
+                        <div class="suggestion-icon">
+                            <i class="fas fa-refresh"></i>
+                        </div>
+                        刷新页面或稍后再试
+                    </li>
+                    <li class="suggestion-item">
+                        <div class="suggestion-icon">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        如问题持续，请联系客服
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="error-actions">
+                <a href="/" class="btn btn-primary">
+                    <i class="fas fa-home"></i>
+                    返回首页
+                </a>
+                <button onclick="history.back()" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    返回上页
+                </button>
+                <button onclick="location.reload()" class="btn btn-outline">
+                    <i class="fas fa-refresh"></i>
+                    刷新页面
+                </button>
+            </div>
+
+            <!-- 相关链接 -->
+            <div class="related-links">
+                <h3 class="related-title">您可能需要</h3>
+                <div class="links-grid">
+                    <a href="/chat" class="link-card">
+                        <div class="link-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <div class="link-title">开始聊天</div>
+                    </a>
+                    <a href="/about" class="link-card">
+                        <div class="link-icon">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <div class="link-title">了解我们</div>
+                    </a>
+                    <a href="/login" class="link-card">
+                        <div class="link-icon">
+                            <i class="fas fa-sign-in-alt"></i>
+                        </div>
+                        <div class="link-title">用户登录</div>
+                    </a>
+                    <a href="/register" class="link-card">
+                        <div class="link-icon">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <div class="link-title">注册账户</div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="error-time" id="errorTime"></div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="error-footer">
+        <div class="footer-content">
+            <h4 class="footer-title">需要帮助？</h4>
+            <div class="contact-info">
+                <div class="contact-item">
+                    <i class="fas fa-envelope"></i>
+                    <a href="mailto:support@aichat.com">support@aichat.com</a>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-phone"></i>
+                    <span>400-888-8888</span>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-clock"></i>
+                    <span>工作时间：9:00-18:00</span>
+                </div>
+            </div>
+            <p>&copy; 2025 AI智能助手. 保留所有权利.</p>
+        </div>
+    </footer>
+
+    <script>
+        // 错误类型配置
+        const errorConfigs = {
+            '404': {
+                icon: 'fas fa-search',
+                iconClass: 'error-404',
+                title: '页面未找到',
+                message: '抱歉，您访问的页面不存在或已被移动。请检查URL是否正确，或从下方选择其他页面。',
+                suggestions: [
+                    { icon: 'fas fa-home', text: '返回首页，重新开始浏览' },
+                    { icon: 'fas fa-search', text: '检查URL拼写是否正确' },
+                    { icon: 'fas fa-refresh', text: '刷新页面或稍后再试' },
+                    { icon: 'fas fa-headset', text: '如问题持续，请联系客服' }
+                ]
+            },
+            '403': {
+                icon: 'fas fa-lock',
+                iconClass: 'error-403',
+                title: '访问被拒绝',
+                message: '您没有权限访问此页面。请确认您已登录且拥有相应的访问权限。',
+                suggestions: [
+                    { icon: 'fas fa-sign-in-alt', text: '请先登录您的账户' },
+                    { icon: 'fas fa-user-shield', text: '检查您的账户权限' },
+                    { icon: 'fas fa-home', text: '返回首页重新开始' },
+                    { icon: 'fas fa-headset', text: '联系管理员获取帮助' }
+                ]
+            },
+            '500': {
+                icon: 'fas fa-server',
+                iconClass: 'error-500',
+                title: '服务器错误',
+                message: '服务器遇到了一个错误，无法完成您的请求。我们已经记录了这个问题，正在努力修复。',
+                suggestions: [
+                    { icon: 'fas fa-refresh', text: '刷新页面重新尝试' },
+                    { icon: 'fas fa-clock', text: '稍等几分钟后再试' },
+                    { icon: 'fas fa-home', text: '返回首页继续浏览' },
+                    { icon: 'fas fa-bug', text: '如果问题持续，请报告给我们' }
+                ]
+            }
+        };
+
+        // 页面初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeErrorPage();
+            setErrorTime();
+        });
+
+        function initializeErrorPage() {
+            // 从URL参数或当前路径检测错误类型
+            const urlParams = new URLSearchParams(window.location.search);
+            const errorParam = urlParams.get('error');
+            const errorCode = errorParam || detectErrorFromPath() || '404';
+            
+            // 应用错误配置
+            applyErrorConfig(errorCode);
+            
+            // 如果有错误详情，显示它们（开发模式）
+            const errorDetails = urlParams.get('details');
+            const errorMessage = urlParams.get('message');
+            
+            if (errorDetails || errorMessage) {
+                showErrorDetails(errorDetails, errorMessage);
+            }
+        }
+
+        function detectErrorFromPath() {
+            const path = window.location.pathname;
+            if (path.includes('403')) return '403';
+            if (path.includes('404')) return '404';
+            if (path.includes('500')) return '500';
+            return null;
+        }
+
+        function applyErrorConfig(errorCode) {
+            const config = errorConfigs[errorCode] || errorConfigs['404'];
+            
+            // 更新错误代码
+            document.getElementById('errorCode').textContent = errorCode;
+            
+            // 更新图标
+            const errorIcon = document.getElementById('errorIcon');
+            errorIcon.innerHTML = `<i class="${config.icon}"></i>`;
+            errorIcon.className = `error-icon ${config.iconClass}`;
+            
+            // 更新标题和消息
+            document.getElementById('errorTitle').textContent = config.title;
+            document.getElementById('errorMessage').textContent = config.message;
+            
+            // 更新建议列表
+            updateSuggestions(config.suggestions);
+            
+            // 更新页面标题
+            document.title = `AI智能助手 - ${config.title} (${errorCode})`;
+        }
+
+        function updateSuggestions(suggestions) {
+            const suggestionsList = document.querySelector('.suggestion-list');
+            suggestionsList.innerHTML = '';
+            
+            suggestions.forEach(suggestion => {
+                const listItem = document.createElement('li');
+                listItem.className = 'suggestion-item';
+                listItem.innerHTML = `
+                    <div class="suggestion-icon">
+                        <i class="${suggestion.icon}"></i>
+                    </div>
+                    ${suggestion.text}
+                `;
+                suggestionsList.appendChild(listItem);
+            });
+        }
+
+        function showErrorDetails(details, message) {
+            const errorDetailsEl = document.getElementById('errorDetails');
+            
+            let detailsContent = '';
+            if (message) {
+                detailsContent += `错误信息: ${message}\n`;
+            }
+            if (details) {
+                detailsContent += `错误详情: ${details}\n`;
+            }
+            detailsContent += `请求时间: ${new Date().toLocaleString()}\n`;
+            detailsContent += `用户代理: ${navigator.userAgent}`;
+            
+            errorDetailsEl.textContent = detailsContent;
+            errorDetailsEl.classList.remove('hidden');
+        }
+
+        function setErrorTime() {
+            const errorTimeEl = document.getElementById('errorTime');
+            const now = new Date();
+            errorTimeEl.textContent = `错误时间: ${now.toLocaleString('zh-CN')}`;
+        }
+
+        // 自动重试功能（针对500错误）
+        function setupAutoRetry() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const errorCode = urlParams.get('error');
+            
+            if (errorCode === '500') {
+                let retryCount = 0;
+                const maxRetries = 3;
+                const retryInterval = 30000; // 30秒
+                
+                const retryTimer = setInterval(() => {
+                    retryCount++;
+                    if (retryCount <= maxRetries) {
+                        console.log(`自动重试 ${retryCount}/${maxRetries}...`);
+                        location.reload();
+                    } else {
+                        clearInterval(retryTimer);
+                        console.log('已达到最大重试次数');
+                    }
+                }, retryInterval);
+                
+                // 显示重试信息
+                const retryInfo = document.createElement('div');
+                retryInfo.className = 'error-details';
+                retryInfo.textContent = `系统将在30秒后自动重试 (最多${maxRetries}次)`;
+                document.querySelector('.error-content').insertBefore(
+                    retryInfo, 
+                    document.querySelector('.error-actions')
+                );
+            }
+        }
+
+        // 错误报告功能
+        function reportError() {
+            const errorInfo = {
+                code: document.getElementById('errorCode').textContent,
+                title: document.getElementById('errorTitle').textContent,
+                message: document.getElementById('errorMessage').textContent,
+                url: window.location.href,
+                timestamp: new Date().toISOString(),
+                userAgent: navigator.userAgent
+            };
+            
+            // 这里可以发送错误报告到服务器
+            console.log('错误报告:', errorInfo);
+            
+            // 显示感谢消息
+            alert('感谢您的反馈！我们已收到错误报告。');
+        }
+
+        // 添加错误报告按钮（针对500错误）
+        if (window.location.search.includes('error=500')) {
+            const reportBtn = document.createElement('button');
+            reportBtn.className = 'btn btn-outline';
+            reportBtn.innerHTML = '<i class="fas fa-bug"></i> 报告问题';
+            reportBtn.onclick = reportError;
+            
+            document.querySelector('.error-actions').appendChild(reportBtn);
+        }
+
+        // 键盘快捷键
+        document.addEventListener('keydown', function(e) {
+            // Ctrl+R 或 F5 刷新页面
+            if (e.key === 'F5' || (e.ctrlKey && e.key === 'r')) {
+                e.preventDefault();
+                location.reload();
+            }
+            
+            // Alt+H 返回首页
+            if (e.altKey && e.key === 'h') {
+                e.preventDefault();
+                window.location.href = '/';
+            }
+            
+            // Alt+B 返回上页
+            if (e.altKey && e.key === 'b') {
+                e.preventDefault();
+                history.back();
+            }
+        });
+
+        // 网络状态检测
+        function checkNetworkStatus() {
+            if (!navigator.onLine) {
+                const networkWarning = document.createElement('div');
+                networkWarning.className = 'error-details';
+                networkWarning.innerHTML = `
+                    <i class="fas fa-wifi"></i> 
+                    检测到网络连接问题。请检查您的网络连接后重试。
+                `;
+                
+                document.querySelector('.error-content').insertBefore(
+                    networkWarning,
+                    document.querySelector('.error-actions')
+                );
+            }
+        }
+
+        // 页面加载完成后检查网络状态
+        window.addEventListener('load', checkNetworkStatus);
+
+        // 监听网络状态变化
+        window.addEventListener('online', function() {
+            location.reload();
+        });
+
+        // 添加平滑动画
+        function addAnimations() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animation = 'slideUp 0.6s ease';
+                    }
+                });
+            });
+
+            document.querySelectorAll('.link-card').forEach(card => {
+                observer.observe(card);
+            });
+        }
+
+        // 页面加载完成后添加动画
+        window.addEventListener('load', addAnimations);
+    </script>
+</body>
+</html>

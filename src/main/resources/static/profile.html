@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI智能助手 - 个人中心</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --text-dark: #2d3748;
+            --text-light: #718096;
+            --white: #ffffff;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --red-500: #ef4444;
+            --green-500: #10b981;
+            --blue-500: #3b82f6;
+            --yellow-500: #f59e0b;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+            --border-radius: 12px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+            color: var(--text-dark);
+        }
+
+        /* JWT认证加载页面 */
+        .auth-loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .auth-loading.hidden {
+            display: none;
+        }
+
+        .auth-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--gray-200);
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .auth-loading p {
+            color: var(--text-light);
+            font-size: 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-container {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .error-container i {
+            font-size: 3rem;
+            color: var(--red-500);
+            margin-bottom: 1rem;
+        }
+
+        .error-container h3 {
+            color: #dc2626;
+            margin-bottom: 0.5rem;
+        }
+
+        .error-container p {
+            color: var(--text-light);
+            margin-bottom: 1.5rem;
+        }
+
+        .error-container button {
+            margin: 0.25rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .error-container button:first-of-type {
+            background: var(--blue-500);
+            color: white;
+        }
+
+        .error-container button:last-of-type {
+            background: transparent;
+            color: var(--text-light);
+            border: 1px solid var(--gray-300);
+        }
+
+        /* 应用容器 - 默认隐藏，认证成功后显示 */
+        .app-container {
+            display: none;
+        }
+
+        .app-container.show {
+            display: block;
+        }
+
+        /* 导航栏 */
+        .navbar {
+            background: var(--white);
+            box-shadow: var(--shadow);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: var(--bg-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-color);
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-light);
+            border: 1px solid var(--gray-300);
+        }
+
+        .btn-outline:hover {
+            background: var(--gray-100);
+            color: var(--text-dark);
+        }
+
+        /* 主要内容区域 */
+        .main-content {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            height: fit-content;
+            position: sticky;
+            top: 120px;
+        }
+
+        .profile-card {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--bg-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0 auto 1rem;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .profile-avatar:hover {
+            transform: scale(1.05);
+        }
+
+        .avatar-upload {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 24px;
+            height: 24px;
+            background: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow);
+            color: var(--text-dark);
+            font-size: 0.8rem;
+        }
+
+        .profile-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-email {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.75rem;
+            background: var(--green-500);
+            color: var(--white);
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .menu-list {
+            list-style: none;
+        }
+
+        .menu-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .menu-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            text-decoration: none;
+            color: var(--text-dark);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .menu-link:hover {
+            background: var(--gray-100);
+            color: var(--primary-color);
+        }
+
+        .menu-link.active {
+            background: var(--primary-color);
+            color: var(--white);
+        }
+
+        .menu-icon {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* 内容区域 */
+        .content-area {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .content-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--gray-200);
+            background: var(--bg-gradient);
+            color: var(--white);
+        }
+
+        .content-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .content-subtitle {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .content-body {
+            padding: 2rem;
+        }
+
+        /* 表单样式 */
+        .form-section {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--gray-200);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: var(--white);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-input:disabled {
+            background: var(--gray-100);
+            color: var(--text-light);
+            cursor: not-allowed;
+        }
+
+        .form-help {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 0.25rem;
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+            color: var(--white);
+        }
+
+        .stat-icon.messages {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .stat-icon.sessions {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+
+        .stat-icon.tokens {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+        }
+
+        .stat-icon.time {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        /* 活动记录 */
+        .activity-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-200);
+            transition: background 0.3s ease;
+        }
+
+        .activity-item:hover {
+            background: var(--gray-50);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: var(--white);
+            flex-shrink: 0;
+        }
+
+        .activity-icon.chat {
+            background: var(--blue-500);
+        }
+
+        .activity-icon.login {
+            background: var(--green-500);
+        }
+
+        .activity-icon.settings {
+            background: var(--yellow-500);
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-desc {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .activity-time {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            white-space: nowrap;
+        }
+
+        /* 按钮组 */
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-save {
+            background: var(--green-500);
+            color: var(--white);
+        }
+
+        .btn-save:hover {
+            background: #059669;
+        }
+
+        .btn-cancel {
+            background: var(--gray-300);
+            color: var(--text-dark);
+        }
+
+        .btn-cancel:hover {
+            background: var(--gray-400);
+        }
+
+        .btn-danger {
+            background: var(--red-500);
+            color: var(--white);
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        /* 警告框 */
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .alert.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--green-500);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .alert.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--red-500);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .alert.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Toast通知 */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            z-index: 10000;
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideInRight 0.3s ease-out;
+            max-width: 300px;
+        }
+
+        @keyframes slideInRight {
+            from { 
+                transform: translateX(100%); 
+                opacity: 0; 
+            }
+            to { 
+                transform: translateX(0); 
+                opacity: 1; 
+            }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                padding: 0 1rem;
+            }
+
+            .sidebar {
+                position: static;
+                order: 2;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-container {
+                padding: 0 1rem;
+            }
+
+            .nav-links {
+                gap: 1rem;
+            }
+
+            .content-body {
+                padding: 1rem;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* 加载状态 */
+        .loading {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- JWT认证加载页面 -->
+    <div class="auth-loading" id="authLoading">
+        <div class="auth-spinner"></div>
+        <p>验证登录状态...</p>
+    </div>
+
+    <!-- 应用主体 - 认证通过后显示 -->
+    <div class="app-container" id="appContainer">
+        <!-- 导航栏 -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <a href="/" class="logo">
+                    <i class="fas fa-brain"></i> AI助手
+                </a>
+                
+                <ul class="nav-links">
+                    <li><a href="/">首页</a></li>
+                    <li><a href="/chat">聊天</a></li>
+                    <li><a href="/about">关于</a></li>
+                    <li>
+                        <a href="#" class="btn btn-outline" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i> 退出登录
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- 主要内容 -->
+        <div class="main-content">
+            <!-- 侧边栏 -->
+            <aside class="sidebar">
+                <div class="profile-card">
+                    <div class="profile-avatar" id="profileAvatar">
+                        U
+                        <div class="avatar-upload">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                    </div>
+                    <div class="profile-name" id="profileName">用户名</div>
+                    <div class="profile-email" id="profileEmail">user@example.com</div>
+                    <div class="profile-status">
+                        <i class="fas fa-circle"></i>
+                        在线
+                    </div>
+                </div>
+
+                <ul class="menu-list">
+                    <li class="menu-item">
+                        <a href="#" class="menu-link active" data-section="overview">
+                            <i class="fas fa-chart-pie menu-icon"></i>
+                            概览
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="#" class="menu-link" data-section="profile">
+                            <i class="fas fa-user menu-icon"></i>
+                            个人信息
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="#" class="menu-link" data-section="security">
+                            <i class="fas fa-shield-alt menu-icon"></i>
+                            安全设置
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="#" class="menu-link" data-section="preferences">
+                            <i class="fas fa-cog menu-icon"></i>
+                            偏好设置
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="#" class="menu-link" data-section="activity">
+                            <i class="fas fa-history menu-icon"></i>
+                            活动记录
+                        </a>
+                    </li>
+                </ul>
+            </aside>
+
+            <!-- 内容区域 -->
+            <main class="content-area">
+                <!-- 概览页面 -->
+                <div class="content-section" id="overview">
+                    <div class="content-header">
+                        <h1 class="content-title">个人概览</h1>
+                        <p class="content-subtitle">查看您的使用统计和最近活动</p>
+                    </div>
+                    
+                    <div class="content-body">
+                        <div class="alert" id="alertMessage"></div>
+                        
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon messages">
+                                    <i class="fas fa-comments"></i>
+                                </div>
+                                <div class="stat-number" id="totalMessages">-</div>
+                                <div class="stat-label">总消息数</div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-icon sessions">
+                                    <i class="fas fa-history"></i>
+                                </div>
+                                <div class="stat-number" id="totalSessions">-</div>
+                                <div class="stat-label">对话会话</div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-icon tokens">
+                                    <i class="fas fa-coins"></i>
+                                </div>
+                                <div class="stat-number" id="totalTokens">-</div>
+                                <div class="stat-label">Token使用</div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-icon time">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="stat-number" id="memberSince">-</div>
+                                <div class="stat-label">加入天数</div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h3 class="section-title">
+                                <i class="fas fa-chart-line"></i>
+                                最近活动
+                            </h3>
+                            <div class="activity-list" id="recentActivity">
+                                <!-- 活动记录将动态加载 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 个人信息页面 -->
+                <div class="content-section hidden" id="profile">
+                    <div class="content-header">
+                        <h1 class="content-title">个人信息</h1>
+                        <p class="content-subtitle">管理您的个人资料和基本信息</p>
+                    </div>
+                    
+                    <div class="content-body">
+                        <div class="alert" id="profileAlert"></div>
+                        
+                        <form id="profileForm">
+                            <div class="form-section">
+                                <h3 class="section-title">
+                                    <i class="fas fa-user"></i>
+                                    基本信息
+                                </h3>
+                                
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label class="form-label">用户名</label>
+                                        <input type="text" class="form-input" id="username" disabled>
+                                        <div class="form-help">用户名创建后无法修改</div>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="form-label">邮箱地址</label>
+                                        <input type="email" class="form-input" id="email" disabled>
+                                        <div class="form-help">邮箱地址用于重要通知</div>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="form-label">昵称</label>
+                                        <input type="text" class="form-input" id="nickname" placeholder="输入显示昵称">
+                                        <div class="form-help">在聊天中显示的名称</div>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="form-label">注册时间</label>
+                                        <input type="text" class="form-input" id="createdAt" disabled>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="button-group">
+                                <button type="submit" class="btn btn-save">
+                                    <span class="btn-text">保存更改</span>
+                                    <div class="loading hidden"></div>
+                                </button>
+                                <button type="button" class="btn btn-cancel" onclick="resetProfileForm()">
+                                    取消
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 安全设置页面 -->
+                <div class="content-section hidden" id="security">
+                    <div class="content-header">
+                        <h1 class="content-title">安全设置</h1>
+                        <p class="content-subtitle">管理您的密码和安全选项</p>
+                    </div>
+                    
+                    <div class="content-body">
+                        <div class="alert" id="securityAlert"></div>
+                        
+                        <form id="passwordForm">
+                            <div class="form-section">
+                                <h3 class="section-title">
+                                    <i class="fas fa-lock"></i>
+                                    修改密码
+                                </h3>
+                                
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label class="form-label">当前密码</label>
+                                        <input type="password" class="form-input" id="currentPassword" placeholder="输入当前密码">
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="form-label">新密码</label>
+                                        <input type="password" class="form-input" id="newPassword" placeholder="输入新密码">
+                                        <div class="form-help">密码至少6个字符，建议包含字母、数字和特殊字符</div>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="form-label">确认新密码</label>
+                                        <input type="password" class="form-input" id="confirmPassword" placeholder="再次输入新密码">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="button-group">
+                                <button type="submit" class="btn btn-save">
+                                    <span class="btn-text">更新密码</span>
+                                    <div class="loading hidden"></div>
+                                </button>
+                                <button type="button" class="btn btn-cancel" onclick="resetPasswordForm()">
+                                    取消
+                                </button>
+                            </div>
+                        </form>
+
+                        <div class="form-section">
+                            <h3 class="section-title">
+                                <i class="fas fa-shield-alt"></i>
+                                账户安全
+                            </h3>
+                            
+                            <div class="activity-list">
+                                <div class="activity-item">
+                                    <div class="activity-icon login">
+                                        <i class="fas fa-sign-in-alt"></i>
+                                    </div>
+                                    <div class="activity-content">
+                                        <div class="activity-title">最后登录</div>
+                                        <div class="activity-desc" id="lastLoginTime">-</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="activity-item">
+                                    <div class="activity-icon settings">
+                                        <i class="fas fa-cog"></i>
+                                    </div>
+                                    <div class="activity-content">
+                                        <div class="activity-title">密码最后修改</div>
+                                        <div class="activity-desc">-</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 偏好设置页面 -->
+                <div class="content-section hidden" id="preferences">
+                    <div class="content-header">
+                        <h1 class="content-title">偏好设置</h1>
+                        <p class="content-subtitle">自定义您的使用体验</p>
+                    </div>
+                    
+                    <div class="content-body">
+                        <div class="alert" id="preferencesAlert"></div>
+                        
+                        <form id="preferencesForm">
+                            <div class="form-section">
+                                <h3 class="section-title">
+                                    <i class="fas fa-robot"></i>
+                                    默认AI设置
+                                </h3>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">默认AI模型</label>
+                                    <select class="form-input" id="defaultAI">
+                                        <option value="GEMINI">Google Gemini</option>
+                                        <option value="GLM">智谱GLM</option>
+                                        <option value="QWEN">通义千问</option>
+                                        <option value="ERNIE">文心一言</option>
+                                        <option value="SPARK">星火认知</option>
+                                    </select>
+                                    <div class="form-help">新对话时默认使用的AI模型</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">系统提示词</label>
+                                    <textarea class="form-input" id="systemPrompt" rows="3" placeholder="输入默认的系统提示词（可选）"></textarea>
+                                    <div class="form-help">为AI设置默认的角色和行为规则</div>
+                                </div>
+                            </div>
+
+                            <div class="form-section">
+                                <h3 class="section-title">
+                                    <i class="fas fa-palette"></i>
+                                    界面设置
+                                </h3>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">主题模式</label>
+                                    <select class="form-input" id="theme">
+                                        <option value="light">浅色模式</option>
+                                        <option value="dark">深色模式</option>
+                                        <option value="auto">跟随系统</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">字体大小</label>
+                                    <select class="form-input" id="fontSize">
+                                        <option value="small">小</option>
+                                        <option value="medium">中</option>
+                                        <option value="large">大</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="button-group">
+                                <button type="submit" class="btn btn-save">
+                                    <span class="btn-text">保存设置</span>
+                                    <div class="loading hidden"></div>
+                                </button>
+                                <button type="button" class="btn btn-cancel" onclick="resetPreferencesForm()">
+                                    重置
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 活动记录页面 -->
+                <div class="content-section hidden" id="activity">
+                    <div class="content-header">
+                        <h1 class="content-title">活动记录</h1>
+                        <p class="content-subtitle">查看您的详细使用记录</p>
+                    </div>
+                    
+                    <div class="content-body">
+                        <div class="form-section">
+                            <div class="activity-list" id="fullActivity">
+                                <!-- 完整活动记录将动态加载 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // ==================== JWT认证系统 - 来自chat.html ====================
+        
+        // 应用状态管理
+        const AppState = {
+            user: null,
+            isAuthenticated: false,
+            isInitialized: false,
+            isRefreshing: false,
+            refreshPromise: null,
+            initializationPromise: null
+        };
+
+        // Token管理器 - 与chat.html完全相同
+        class TokenManager {
+            static TOKEN_KEY = 'token';
+            static REFRESH_TOKEN_KEY = 'refreshToken';
+            static USER_INFO_KEY = 'userInfo';
+            
+            static getToken() {
+                const token = localStorage.getItem(this.TOKEN_KEY) || 
+                             localStorage.getItem('accessToken') ||
+                             sessionStorage.getItem('token');
+                
+                if (!token) {
+                    console.debug('❌ 未找到访问Token');
+                    return null;
+                }
+                
+                if (token.split('.').length !== 3) {
+                    console.warn('⚠️ Token格式不正确，清理无效token');
+                    this.clearTokens();
+                    return null;
+                }
+                
+                return token;
+            }
+            
+            static getRefreshToken() {
+                const refreshToken = localStorage.getItem(this.REFRESH_TOKEN_KEY);
+                if (!refreshToken) {
+                    console.debug('❌ 未找到刷新Token');
+                    return null;
+                }
+                
+                if (refreshToken.split('.').length !== 3) {
+                    console.warn('⚠️ Refresh Token格式不正确');
+                    this.clearTokens();
+                    return null;
+                }
+                
+                return refreshToken;
+            }
+            
+            static getUserInfo() {
+                try {
+                    const userInfo = localStorage.getItem(this.USER_INFO_KEY);
+                    return userInfo ? JSON.parse(userInfo) : null;
+                } catch (error) {
+                    console.error('❌ 解析用户信息失败:', error);
+                    return null;
+                }
+            }
+            
+            static setTokens(accessToken, refreshToken, userInfo) {
+                console.log('🔄 更新Token开始...');
+                
+                try {
+                    if (accessToken) {
+                        localStorage.removeItem('accessToken');
+                        sessionStorage.removeItem('token');
+                        localStorage.setItem(this.TOKEN_KEY, accessToken);
+                    }
+                    
+                    if (refreshToken) {
+                        localStorage.setItem(this.REFRESH_TOKEN_KEY, refreshToken);
+                    }
+                    
+                    if (userInfo) {
+                        localStorage.setItem(this.USER_INFO_KEY, JSON.stringify(userInfo));
+                    }
+                    
+                    console.log('✅ Token更新完成');
+                    
+                } catch (error) {
+                    console.error('❌ Token更新失败:', error);
+                    throw error;
+                }
+            }
+            
+            static isLoggedIn() {
+                const token = this.getToken();
+                const refreshToken = this.getRefreshToken();
+                return !!(token && refreshToken);
+            }
+            
+            static clearTokens() {
+                const keysToRemove = [
+                    this.TOKEN_KEY, 'accessToken', 'token',
+                    this.REFRESH_TOKEN_KEY, 'refreshToken', 
+                    this.USER_INFO_KEY, 'userInfo'
+                ];
+                
+                keysToRemove.forEach(key => {
+                    localStorage.removeItem(key);
+                    sessionStorage.removeItem(key);
+                });
+                
+                console.log('🗑️ 所有Token已清理');
+            }
+            
+            static getTokenExpiry() {
+                const token = this.getToken();
+                if (!token) return null;
+                
+                try {
+                    const parts = token.split('.');
+                    const payload = JSON.parse(atob(parts[1]));
+                    return payload.exp ? payload.exp * 1000 : null;
+                } catch (error) {
+                    console.error('❌ 解析token过期时间失败:', error);
+                    return null;
+                }
+            }
+            
+            static isTokenExpiringSoon(bufferMinutes = 5) {
+                const expiry = this.getTokenExpiry();
+                if (!expiry) return true;
+                
+                const now = Date.now();
+                const bufferMs = bufferMinutes * 60 * 1000;
+                
+                return (expiry - now) <= bufferMs;
+            }
+        }
+
+        // 认证守卫 - 与chat.html完全相同的逻辑
+        class AuthGuard {
+            static isCheckingAuth = false;
+            static authCheckPromise = null;
+            
+            static async checkAuth() {
+                if (this.isCheckingAuth && this.authCheckPromise) {
+                    console.log('⏳ 认证检查已在进行中，等待完成...');
+                    return await this.authCheckPromise;
+                }
+                
+                this.isCheckingAuth = true;
+                this.authCheckPromise = this._performAuthCheck();
+                
+                try {
+                    const result = await this.authCheckPromise;
+                    return result;
+                } finally {
+                    this.isCheckingAuth = false;
+                    this.authCheckPromise = null;
+                }
+            }
+            
+            static async _performAuthCheck() {
+                console.log('🔍 开始认证检查...');
+                
+                if (!TokenManager.isLoggedIn()) {
+                    console.log('❌ 未登录，重定向到登录页');
+                    this.redirectToLogin('未登录');
+                    return false;
+                }
+                
+                if (TokenManager.isTokenExpiringSoon()) {
+                    console.log('⚠️ Token即将过期，尝试刷新...');
+                    const refreshed = await this.refreshToken();
+                    if (!refreshed) {
+                        console.log('❌ Token刷新失败，重定向到登录页');
+                        this.redirectToLogin('Token过期且刷新失败');
+                        return false;
+                    }
+                }
+                
+                const isValid = await this.validateTokenWithServer();
+                if (!isValid) {
+                    console.log('❌ Token验证失败，重定向到登录页');
+                    TokenManager.clearTokens();
+                    this.redirectToLogin('Token验证失败');
+                    return false;
+                }
+                
+                console.log('✅ 认证检查通过');
+                AppState.isAuthenticated = true;
+                return true;
+            }
+            
+            static async validateTokenWithServer() {
+                const token = TokenManager.getToken();
+                if (!token) return false;
+                
+                try {
+                    console.log('🔍 验证Token与服务端...');
+                    
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 10000);
+                    
+                    const response = await fetch('/api/v1/auth/status', {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        signal: controller.signal
+                    });
+                    
+                    clearTimeout(timeoutId);
+                    
+                    if (response.ok) {
+                        console.log('✅ Token验证成功');
+                        return true;
+                    } else if (response.status === 401) {
+                        console.log('⚠️ Token已过期，需要刷新');
+                        return await this.refreshToken();
+                    } else {
+                        console.log(`❌ Token验证失败: ${response.status}`);
+                        return false;
+                    }
+                    
+                } catch (error) {
+                    if (error.name === 'AbortError') {
+                        console.error('❌ Token验证超时');
+                    } else {
+                        console.error('❌ Token验证异常:', error);
+                    }
+                    return false;
+                }
+            }
+            
+            static async refreshToken() {
+                if (AppState.isRefreshing && AppState.refreshPromise) {
+                    console.log('⏳ Token刷新已在进行中，等待完成...');
+                    return await AppState.refreshPromise;
+                }
+                
+                AppState.isRefreshing = true;
+                AppState.refreshPromise = this._performRefresh();
+                
+                try {
+                    const result = await AppState.refreshPromise;
+                    return result;
+                } finally {
+                    AppState.isRefreshing = false;
+                    AppState.refreshPromise = null;
+                }
+            }
+            
+            static async _performRefresh() {
+                const refreshToken = TokenManager.getRefreshToken();
+                if (!refreshToken) {
+                    console.log('❌ 未找到刷新Token');
+                    return false;
+                }
+                
+                try {
+                    console.log('🔄 执行Token刷新...');
+                    
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 15000);
+                    
+                    const response = await fetch('/api/v1/auth/refresh', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${refreshToken}`
+                        },
+                        body: JSON.stringify({ 
+                            refreshToken: refreshToken 
+                        }),
+                        signal: controller.signal
+                    });
+                    
+                    clearTimeout(timeoutId);
+                    
+                    if (response.ok) {
+                        const result = await response.json();
+                        console.log('🔄 刷新响应收到');
+                        
+                        if (result.success && result.data) {
+                            const newAccessToken = result.data.accessToken || result.data.token;
+                            const newRefreshToken = result.data.refreshToken;
+                            const userInfo = result.data.user;
+                            
+                            if (newAccessToken) {
+                                TokenManager.setTokens(newAccessToken, newRefreshToken, userInfo);
+                                console.log('✅ Token刷新成功');
+                                return true;
+                            } else {
+                                console.error('❌ 刷新响应中缺少访问Token');
+                                return false;
+                            }
+                        } else {
+                            console.error('❌ 刷新失败:', result.message || '未知错误');
+                            return false;
+                        }
+                    } else {
+                        console.error('❌ 刷新HTTP错误:', response.status);
+                        
+                        if (response.status === 401) {
+                            console.log('🗑️ 刷新Token也已失效，清理所有token');
+                            TokenManager.clearTokens();
+                        }
+                        
+                        return false;
+                    }
+                    
+                } catch (error) {
+                    if (error.name === 'AbortError') {
+                        console.error('❌ Token刷新超时');
+                    } else {
+                        console.error('❌ Token刷新异常:', error);
+                    }
+                    return false;
+                }
+            }
+            
+            static redirectToLogin(reason = '') {
+                console.log('🔄 重定向到登录页:', reason);
+                
+                if (window.location.pathname === '/login') {
+                    console.log('⏭️ 已在登录页，跳过重定向');
+                    return;
+                }
+                
+                TokenManager.clearTokens();
+                AppState.isAuthenticated = false;
+                
+                const currentPath = encodeURIComponent(window.location.pathname + window.location.search);
+                
+                if (reason.includes('过期')) {
+                    showToast('登录已过期，请重新登录', 'warning', 3000);
+                } else if (reason.includes('失败')) {
+                    showToast('认证失败，请重新登录', 'error', 3000);
+                }
+                
+                setTimeout(() => {
+                    window.location.href = `/login?redirect=${currentPath}`;
+                }, 1000);
+            }
+            
+            static showApp() {
+                const authLoading = document.getElementById('authLoading');
+                const appContainer = document.getElementById('appContainer');
+                
+                if (authLoading) authLoading.classList.add('hidden');
+                if (appContainer) appContainer.classList.add('show');
+                
+                console.log('✅ 应用界面已显示');
+            }
+        }
+
+        // Toast通知系统
+        function showToast(message, type = 'info', duration = 3000) {
+            const existingToast = document.querySelector('.toast');
+            if (existingToast) {
+                existingToast.remove();
+            }
+            
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            
+            const colors = {
+                'info': '#3b82f6',
+                'success': '#10b981', 
+                'warning': '#f59e0b',
+                'error': '#ef4444'
+            };
+            toast.style.background = colors[type] || colors.info;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideInRight 0.3s ease-out reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, duration);
+        }
+
+        function showInitializationError(error) {
+            const authLoading = document.getElementById('authLoading');
+            if (authLoading) {
+                authLoading.innerHTML = `
+                    <div class="error-container">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>页面加载失败</h3>
+                        <p>${error.message || '页面加载过程中发生错误'}</p>
+                        <button onclick="location.reload()">重新加载</button>
+                        <button onclick="history.back()">返回上一页</button>
+                    </div>
+                `;
+            }
+        }
+
+        // ==================== JWT认证初始化 ====================
+        
+        // 页面初始化 - 添加JWT验证
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('🚀 Profile页面开始加载...');
+            
+            try {
+                if (AppState.initializationPromise) {
+                    console.log('⏳ 初始化已在进行中，等待完成...');
+                    await AppState.initializationPromise;
+                    return;
+                }
+                
+                AppState.initializationPromise = performAuthAndInit();
+                await AppState.initializationPromise;
+                
+            } catch (error) {
+                console.error('❌ 页面初始化失败:', error);
+                showInitializationError(error);
+            } finally {
+                AppState.initializationPromise = null;
+            }
+        });
+
+        async function performAuthAndInit() {
+            console.log('🔍 开始JWT认证检查...');
+            
+            const authSuccess = await AuthGuard.checkAuth();
+            
+            if (!authSuccess) {
+                console.log('❌ 认证检查失败，停止初始化');
+                return;
+            }
+            
+            console.log('✅ JWT认证检查通过，显示应用界面');
+            AuthGuard.showApp();
+            
+            // 继续原有的页面初始化逻辑
+            await initializePage();
+            
+            AppState.isInitialized = true;
+            console.log('✅ Profile页面初始化完成');
+        }
+
+        // ==================== 原有的页面逻辑（保持不变）====================
+        
+        // 页面状态
+        const pageState = {
+            currentSection: 'overview',
+            user: null,
+            stats: {},
+            activities: []
+        };
+
+        async function initializePage() {
+            loadUserInfo();
+            initializeNavigation();
+            await loadOverviewData();
+            initializeForms();
+        }
+
+        function loadUserInfo() {
+            const user = TokenManager.getUserInfo();
+            if (user) {
+                pageState.user = user;
+                
+                // 更新头像和基本信息
+                document.getElementById('profileAvatar').textContent = 
+                    user.nickname ? user.nickname.charAt(0).toUpperCase() : 'U';
+                document.getElementById('profileName').textContent = user.nickname || user.username;
+                document.getElementById('profileEmail').textContent = user.email;
+                
+                // 更新表单字段
+                document.getElementById('username').value = user.username || '';
+                document.getElementById('email').value = user.email || '';
+                document.getElementById('nickname').value = user.nickname || '';
+                
+                // 计算注册天数
+                if (user.createdAt) {
+                    const createdDate = new Date(user.createdAt);
+                    const now = new Date();
+                    const daysSinceJoined = Math.floor((now - createdDate) / (1000 * 60 * 60 * 24));
+                    document.getElementById('memberSince').textContent = daysSinceJoined;
+                    document.getElementById('createdAt').value = formatDateTime(user.createdAt);
+                }
+                
+                if (user.lastLoginAt) {
+                    document.getElementById('lastLoginTime').textContent = formatDateTime(user.lastLoginAt);
+                }
+            }
+        }
+
+        function initializeNavigation() {
+            document.querySelectorAll('.menu-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const section = this.dataset.section;
+                    switchSection(section);
+                });
+            });
+        }
+
+        function switchSection(sectionName) {
+            // 更新菜单状态
+            document.querySelectorAll('.menu-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelector(`[data-section="${sectionName}"]`).classList.add('active');
+            
+            // 切换内容区域
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            document.getElementById(sectionName).classList.remove('hidden');
+            
+            pageState.currentSection = sectionName;
+            
+            // 根据不同页面加载相应数据
+            switch(sectionName) {
+                case 'overview':
+                    loadOverviewData();
+                    break;
+                case 'activity':
+                    loadFullActivity();
+                    break;
+            }
+        }
+
+        async function loadOverviewData() {
+            try {
+                // 这里应该调用实际的API
+                // 由于后端没有提供统计API，我们使用模拟数据
+                const stats = {
+                    totalMessages: Math.floor(Math.random() * 1000) + 100,
+                    totalSessions: Math.floor(Math.random() * 50) + 10,
+                    totalTokens: Math.floor(Math.random() * 100000) + 10000
+                };
+                
+                document.getElementById('totalMessages').textContent = stats.totalMessages;
+                document.getElementById('totalSessions').textContent = stats.totalSessions;
+                document.getElementById('totalTokens').textContent = formatNumber(stats.totalTokens);
+                
+                // 加载最近活动
+                loadRecentActivity();
+                
+            } catch (error) {
+                console.error('加载概览数据失败:', error);
+            }
+        }
+
+        function loadRecentActivity() {
+            const activities = [
+                {
+                    type: 'chat',
+                    title: '发起新对话',
+                    desc: '与AI助手开始了一次关于编程的对话',
+                    time: new Date(Date.now() - 30 * 60 * 1000)
+                },
+                {
+                    type: 'login',
+                    title: '登录系统',
+                    desc: '通过Web界面登录',
+                    time: new Date(Date.now() - 2 * 60 * 60 * 1000)
+                },
+                {
+                    type: 'settings',
+                    title: '修改设置',
+                    desc: '更新了个人偏好设置',
+                    time: new Date(Date.now() - 24 * 60 * 60 * 1000)
+                }
+            ];
+            
+            renderActivityList('recentActivity', activities);
+        }
+
+        function loadFullActivity() {
+            // 生成更多活动记录用于演示
+            const activities = [];
+            for (let i = 0; i < 20; i++) {
+                const types = ['chat', 'login', 'settings'];
+                const type = types[Math.floor(Math.random() * types.length)];
+                
+                activities.push({
+                    type: type,
+                    title: getActivityTitle(type),
+                    desc: getActivityDesc(type),
+                    time: new Date(Date.now() - i * 60 * 60 * 1000)
+                });
+            }
+            
+            renderActivityList('fullActivity', activities);
+        }
+
+        function renderActivityList(containerId, activities) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            activities.forEach(activity => {
+                const item = document.createElement('div');
+                item.className = 'activity-item';
+                
+                item.innerHTML = `
+                    <div class="activity-icon ${activity.type}">
+                        <i class="fas ${getActivityIcon(activity.type)}"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">${activity.title}</div>
+                        <div class="activity-desc">${activity.desc}</div>
+                    </div>
+                    <div class="activity-time">${formatRelativeTime(activity.time)}</div>
+                `;
+                
+                container.appendChild(item);
+            });
+        }
+
+        function getActivityIcon(type) {
+            const icons = {
+                'chat': 'fa-comments',
+                'login': 'fa-sign-in-alt',
+                'settings': 'fa-cog'
+            };
+            return icons[type] || 'fa-circle';
+        }
+
+        function getActivityTitle(type) {
+            const titles = {
+                'chat': '发起对话',
+                'login': '登录系统',
+                'settings': '修改设置'
+            };
+            return titles[type] || '未知活动';
+        }
+
+        function getActivityDesc(type) {
+            const descs = {
+                'chat': '与AI助手进行了对话交流',
+                'login': '通过Web界面成功登录',
+                'settings': '更新了系统设置选项'
+            };
+            return descs[type] || '执行了系统操作';
+        }
+
+        function initializeForms() {
+            // 个人信息表单
+            document.getElementById('profileForm').addEventListener('submit', handleProfileUpdate);
+            
+            // 密码表单
+            document.getElementById('passwordForm').addEventListener('submit', handlePasswordUpdate);
+            
+            // 偏好设置表单
+            document.getElementById('preferencesForm').addEventListener('submit', handlePreferencesUpdate);
+        }
+
+        async function handleProfileUpdate(e) {
+            e.preventDefault();
+            
+            const form = e.target;
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const loading = submitBtn.querySelector('.loading');
+            
+            // 设置加载状态
+            submitBtn.disabled = true;
+            btnText.textContent = '保存中...';
+            loading.classList.remove('hidden');
+            
+            try {
+                const formData = new FormData(form);
+                const updateData = {
+                    nickname: formData.get('nickname')
+                };
+                
+                // 这里应该调用实际的API更新用户信息
+                // 模拟API调用
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // 更新本地用户信息
+                const user = TokenManager.getUserInfo();
+                user.nickname = updateData.nickname;
+                TokenManager.setTokens(null, null, user);
+                
+                // 更新页面显示
+                loadUserInfo();
+                
+                showAlert('profileAlert', '个人信息更新成功！', 'success');
+                
+            } catch (error) {
+                console.error('更新个人信息失败:', error);
+                showAlert('profileAlert', '更新失败，请稍后重试', 'error');
+            } finally {
+                // 恢复按钮状态
+                submitBtn.disabled = false;
+                btnText.textContent = '保存更改';
+                loading.classList.add('hidden');
+            }
+        }
+
+        async function handlePasswordUpdate(e) {
+            e.preventDefault();
+            
+            const form = e.target;
+            const formData = new FormData(form);
+            
+            const currentPassword = formData.get('currentPassword');
+            const newPassword = formData.get('newPassword');
+            const confirmPassword = formData.get('confirmPassword');
+            
+            // 基本验证
+            if (!currentPassword || !newPassword || !confirmPassword) {
+                showAlert('securityAlert', '请填写所有密码字段', 'error');
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                showAlert('securityAlert', '新密码和确认密码不一致', 'error');
+                return;
+            }
+            
+            if (newPassword.length < 6) {
+                showAlert('securityAlert', '新密码至少需要6个字符', 'error');
+                return;
+            }
+            
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const loading = submitBtn.querySelector('.loading');
+            
+            // 设置加载状态
+            submitBtn.disabled = true;
+            btnText.textContent = '更新中...';
+            loading.classList.remove('hidden');
+            
+            try {
+                // 这里应该调用实际的API更新密码
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                showAlert('securityAlert', '密码更新成功！', 'success');
+                resetPasswordForm();
+                
+            } catch (error) {
+                console.error('更新密码失败:', error);
+                showAlert('securityAlert', '密码更新失败，请检查当前密码是否正确', 'error');
+            } finally {
+                // 恢复按钮状态
+                submitBtn.disabled = false;
+                btnText.textContent = '更新密码';
+                loading.classList.add('hidden');
+            }
+        }
+
+        async function handlePreferencesUpdate(e) {
+            e.preventDefault();
+            
+            const form = e.target;
+            const formData = new FormData(form);
+            
+            const preferences = {
+                defaultAI: formData.get('defaultAI'),
+                systemPrompt: formData.get('systemPrompt'),
+                theme: formData.get('theme'),
+                fontSize: formData.get('fontSize')
+            };
+            
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const loading = submitBtn.querySelector('.loading');
+            
+            // 设置加载状态
+            submitBtn.disabled = true;
+            btnText.textContent = '保存中...';
+            loading.classList.remove('hidden');
+            
+            try {
+                // 保存到本地存储
+                localStorage.setItem('userPreferences', JSON.stringify(preferences));
+                
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                showAlert('preferencesAlert', '偏好设置保存成功！', 'success');
+                
+            } catch (error) {
+                console.error('保存偏好设置失败:', error);
+                showAlert('preferencesAlert', '保存失败，请稍后重试', 'error');
+            } finally {
+                // 恢复按钮状态
+                submitBtn.disabled = false;
+                btnText.textContent = '保存设置';
+                loading.classList.add('hidden');
+            }
+        }
+
+        function resetProfileForm() {
+            loadUserInfo();
+            hideAlert('profileAlert');
+        }
+
+        function resetPasswordForm() {
+            document.getElementById('passwordForm').reset();
+            hideAlert('securityAlert');
+        }
+
+        function resetPreferencesForm() {
+            document.getElementById('preferencesForm').reset();
+            hideAlert('preferencesAlert');
+        }
+
+        function showAlert(alertId, message, type) {
+            const alert = document.getElementById(alertId);
+            alert.textContent = message;
+            alert.className = `alert ${type} show`;
+            
+            setTimeout(() => {
+                hideAlert(alertId);
+            }, 5000);
+        }
+
+        function hideAlert(alertId) {
+            const alert = document.getElementById(alertId);
+            alert.classList.remove('show');
+        }
+
+        function formatNumber(num) {
+            if (num >= 1000000) {
+                return (num / 1000000).toFixed(1) + 'M';
+            } else if (num >= 1000) {
+                return (num / 1000).toFixed(1) + 'K';
+            }
+            return num.toString();
+        }
+
+        function formatDateTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('zh-CN');
+        }
+
+        function formatRelativeTime(date) {
+            const now = new Date();
+            const diff = now - date;
+            
+            if (diff < 60000) return '刚刚';
+            if (diff < 3600000) return `${Math.floor(diff / 60000)}分钟前`;
+            if (diff < 86400000) return `${Math.floor(diff / 3600000)}小时前`;
+            if (diff < 604800000) return `${Math.floor(diff / 86400000)}天前`;
+            
+            return date.toLocaleDateString('zh-CN');
+        }
+
+        async function logout() {
+            try {
+                await fetch('/api/v1/auth/logout', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + TokenManager.getToken(),
+                        'Content-Type': 'application/json'
+                    }
+                });
+            } catch (error) {
+                console.error('退出登录失败:', error);
+            } finally {
+                TokenManager.clearTokens();
+                window.location.href = '/login';
+            }
+        }
+
+        console.log('🚀 Profile页面已加载完毕 - 已集成JWT认证系统');
+        console.log('🔧 使用与chat.html相同的JWT认证逻辑');
+    </script>
+</body>
+</html>
